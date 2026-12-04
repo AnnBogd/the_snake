@@ -6,56 +6,45 @@ from random import choice, randint
 
 import pygame as pg
 
-# Константы для размеров поля и сетки:
 SCREEN_WIDTH, SCREEN_HEIGHT = 640, 480
 GRID_SIZE = 20
 GRID_WIDTH = SCREEN_WIDTH // GRID_SIZE
 GRID_HEIGHT = SCREEN_HEIGHT // GRID_SIZE
 SCREEN_CENTER = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
 
-# Направления движения:
 UP = (0, -1)
 DOWN = (0, 1)
 LEFT = (-1, 0)
 RIGHT = (1, 0)
 
-# Цвет фона - черный:
 BOARD_BACKGROUND_COLOR = (0, 0, 0)
 
-# Цвет границы ячейки
 BORDER_COLOR = (93, 216, 228)
 
-# Цвет яблока
 APPLE_COLOR = (255, 0, 0)
 
-# Цвет змейки
 SNAKE_COLOR = (0, 255, 0)
 
-# Скорость движения змейки:
 SPEED = 10
 
-# Настройка игрового окна:
 screen = pg.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32)
 
-# Заголовок окна игрового поля:
 pg.display.set_caption('Змейка')
 
-# Настройка времени:
 clock = pg.time.Clock()
 
 
-# Тут опишите все классы игры.
 class GameObject:
     """Базовый класс, от которого наследуются игровые объекты."""
 
-    def __init__(self, body_color=BOARD_BACKGROUND_COLOR,
-                 border_color=BORDER_COLOR):
+    def __init__(self, body_color: tuple = BOARD_BACKGROUND_COLOR,
+                 border_color: tuple = BORDER_COLOR) -> None:
         """Инициализировать базовые атрибуты класса - цвет и позиция."""
         self.position = SCREEN_CENTER
         self.body_color = body_color
         self.border_color = border_color
 
-    def draw(self):
+    def draw(self) -> None:
         """Отрисовать объекты на игровом поле.
 
         Заготовка. Будет переопределен в дочерних классах.
@@ -63,7 +52,7 @@ class GameObject:
         raise NotImplementedError(
             'Необходимо переопределить метод в дочернем классе')
 
-    def draw_cell(self, position):
+    def draw_cell(self, position: tuple) -> None:
         """Отрисовать одну клетку."""
         rect = pg.Rect(position, (GRID_SIZE, GRID_SIZE))
         pg.draw.rect(screen, self.body_color, rect)
@@ -73,7 +62,11 @@ class GameObject:
 class Snake(GameObject):
     """Класс, который описывает змейку и её поведение"""
 
-    def __init__(self, body_color=SNAKE_COLOR, border_color=BORDER_COLOR):
+    def __init__(
+        self,
+        body_color: tuple = SNAKE_COLOR,
+        border_color: tuple = BORDER_COLOR
+    ) -> None:
         """Инициализировать атрибуты объекта змейка.
 
         Цвет по умолчанию зеленый, позиция - в центре экрана.
@@ -84,13 +77,13 @@ class Snake(GameObject):
         self.direction = RIGHT
         self.next_direction = None
 
-    def update_direction(self):
+    def update_direction(self) -> None:
         """Обновить направление движения змейки."""
         if self.next_direction:
             self.direction = self.next_direction
             self.next_direction = None
 
-    def move(self):
+    def move(self) -> None:
         """Обновить позицию змейки."""
         head_x, head_y = self.get_head_position()
         self.positions.insert(
@@ -100,16 +93,16 @@ class Snake(GameObject):
         if len(self.positions) > self.length:
             self.positions.pop()
 
-    def draw(self):
+    def draw(self) -> None:
         """Отрисовать змейку."""
         for position in self.positions:
             self.draw_cell(position)
 
-    def get_head_position(self):
+    def get_head_position(self) -> tuple:
         """Вернуть позицию головы змейки."""
         return self.positions[0]
 
-    def reset(self):
+    def reset(self) -> None:
         """Сбросить змейку в начальное состояние"""
         self.length = 1
         self.positions = [self.position]
@@ -120,8 +113,12 @@ class Snake(GameObject):
 class Apple(GameObject):
     """Класс, который описывает яблоко и действия с ним"""
 
-    def __init__(self, body_color=APPLE_COLOR, border_color=BORDER_COLOR,
-                 occupied_spots=(SCREEN_CENTER, )):
+    def __init__(
+        self,
+        body_color: tuple = APPLE_COLOR,
+        border_color: tuple = BORDER_COLOR,
+        occupied_spots: tuple = (SCREEN_CENTER, )
+    ) -> None:
         """Инициализировать атрибуты объекта яблоко.
 
         Цвет по умолчанию красный.
@@ -130,7 +127,7 @@ class Apple(GameObject):
         super().__init__(body_color, border_color)
         self.randomize_position(occupied_spots)
 
-    def randomize_position(self, occupied_spots):
+    def randomize_position(self, occupied_spots: tuple) -> None:
         """Задать координаты для появления яблока.
 
         Координаты выбираются случайным образом. Избегаем клеток змейки.
@@ -142,12 +139,12 @@ class Apple(GameObject):
                 self.position = (x, y)
                 break
 
-    def draw(self):
+    def draw(self) -> None:
         """Отрисовать объект яблоко."""
         self.draw_cell(self.position)
 
 
-def handle_keys(game_object):
+def handle_keys(game_object: Snake) -> None:
     """Обработать нажатие клавиш для изменения направления змейки."""
     for event in pg.event.get():
         if event.type == pg.QUIT:
@@ -164,9 +161,8 @@ def handle_keys(game_object):
                 game_object.next_direction = RIGHT
 
 
-def main():
+def main() -> None:
     """Запустить основной цикл игры."""
-    # Инициализация PyGame:
     pg.init()
     apple = Apple()
     snake = Snake()
